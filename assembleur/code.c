@@ -136,10 +136,14 @@ unsigned int convert_to_binary_mnemonique(mnemonique mn) {
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 void read_white_space() {
     
 =======
 void read_white_space()
+=======
+void read_white_space() {
+>>>>>>> 4802edf (fix : add curly bracket)
 
 >>>>>>> b21e4e3 (feat: convert mnemonique to bin)
 }
