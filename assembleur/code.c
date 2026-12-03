@@ -102,7 +102,16 @@ char read_assembler_file(char *name_file) {
     }
 
     return EXIT_SUCCESS;
+}
 
+unsigned int convert_to_binary_op(operande op) {
+    switch (op) {
+        case op_direct: return 01;
+        case op_indexe: return 11;
+        case op_indirect: return 10;
+        case op_symbole: return 00;
+    }
+    return 0;
 }
 
 unsigned int convert_to_binary_mnemonique(mnemonique mn) {
@@ -149,7 +158,5 @@ int main() {
     printf("Instruction : %d %d %d", inst1->mn, inst1->op, inst1->adressage);
 
     read_assembler_file("test.m2m");
-
-
 
 }
