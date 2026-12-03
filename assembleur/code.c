@@ -126,7 +126,7 @@ unsigned int convert_to_binary_mnemonique(mnemonique mn) {
     return 0;
 }
 
-void read_white_space()
+void read_white_space() {
 
 }
 
