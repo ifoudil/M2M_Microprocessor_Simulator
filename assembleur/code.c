@@ -4,9 +4,9 @@
 #include <ctype.h>
 
 typedef enum {
-    LDA = 0b00000,
-    STA = 0b00001,
-    ADA = 0b00010,
+    LDA = 'LDA',
+    STA = 'STA',
+    ADA = 'ADA',
     SBA = 'SBA',
     LDX = 'LDX',
     STX = 'STX',
@@ -21,7 +21,7 @@ typedef enum {
     BNF = 'BNF',
     INP = 'INP',
     OUT = 'OUT',
-    STP = 0b10001,
+    STP = 'STP',
     NOP = 'NOP'
 } mnemonique;
 
@@ -102,15 +102,41 @@ char read_assembler_file(char *name_file) {
     }
 
     return EXIT_SUCCESS;
-
 }
 
-void read_label() {
+unsigned int convert_to_binary_op(operande op) {
+    switch (op) {
+        case op_direct: return 01;
+        case op_indexe: return 11;
+        case op_indirect: return 10;
+        case op_symbole: return 00;
+    }
+    return 0;
+}
 
+unsigned int convert_to_binary_mnemonique(mnemonique mn) {
+    switch(mn) {
+        case LDA: return 0b00000;
+        case STA: return 0b00001;
+        case ADA: return 0b00010;
+        case SBA: return 0b00011;
+        case LDX: return 0b00100;
+        case STX: return 0b00101;
+        case ADX: return 0b00110;
+        case SBX: return 0b00111;
+        case CPA: return 0b01000;
+        case CPX: return 0b01001;
+        case BRI: return 0b01010;
+        case BZT: return 0b01011;
+        case BZF: return 0b01100;
+        case BNT: return 0b01101;
+        case BNF: return 0b01110;
+    }
+    return 0;
 }
 
 void read_white_space() {
-
+    
 }
 
 void read_operand() {
@@ -132,7 +158,5 @@ int main() {
     printf("Instruction : %d %d %d", inst1->mn, inst1->op, inst1->adressage);
 
     read_assembler_file("test.m2m");
-
-
 
 }
