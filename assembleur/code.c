@@ -135,8 +135,13 @@ unsigned int convert_to_binary_mnemonique(mnemonique mn) {
     return 0;
 }
 
+<<<<<<< HEAD
 void read_white_space() {
     
+=======
+void read_white_space()
+
+>>>>>>> b21e4e3 (feat: convert mnemonique to bin)
 }
 
 void read_operand() {
@@ -159,4 +164,9 @@ int main() {
 
     read_assembler_file("test.m2m");
 
+<<<<<<< HEAD
+=======
+
+
+>>>>>>> b21e4e3 (feat: convert mnemonique to bin)
 }
