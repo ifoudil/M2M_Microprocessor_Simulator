@@ -55,6 +55,41 @@ typedef struct {
 
 typedef struct instruction *instructions;
 
+typedef struct programme{
+    instruction *instr;
+    struct programme *next;
+} programme;
+
+programme *insert_queue_instruction_programme(programme *prog, instruction *new_instr) {
+    programme *elt;
+    programme *new_node;
+
+    new_node = malloc(sizeof(programme));
+
+    if(new_node == NULL) {
+        return prog;
+    }
+
+    if(prog == NULL) {
+        new_node->instr = new_instr;
+        new_node->next = NULL;
+        return new_node;
+    }
+
+    new_node->instr = new_instr;
+    new_node->next = NULL;
+
+    elt = prog;
+
+    while(elt->next != NULL) {
+        elt = elt->next;
+    }
+
+    elt->next = new_node;
+
+    return prog;
+}
+
 
 instruction *create_instruction(char *l, mnemonique a, operande b) {
     instruction *ins = malloc(sizeof(instruction));
@@ -107,36 +142,110 @@ int read_symbol(char *buffer) {
     return valeur;
 }
 
-char read_assembler_file(char *name_file) {
+mnemonique read_mnemonique(char *mn) {
+    if (strcmp(mn, "LDA") == 0) {
+        return LDA;
+    }
+    else if (strcmp(mn, "STA") == 0) {
+        return STA;
+    }
+    else if (strcmp(mn, "ADA") == 0) {
+        return ADA;
+    } 
+    else if (strcmp(mn, "SBA") == 0) {
+        return SBA;
+    }
+    else if (strcmp(mn, "LDX") == 0) {
+        return LDX;
+    }
+    else if (strcmp(mn, "STX") == 0) {
+        return STX;
+    }
+    else if (strcmp(mn, "ADX") == 0) {
+        return ADX;
+    } 
+    else if (strcmp(mn, "SBX") == 0) {
+        return SBX;
+    }
+    else if (strcmp(mn, "CPA") == 0) {
+        return CPA;
+    }
+    else if (strcmp(mn, "CPX") == 0) {
+        return CPX;
+    } 
+    else if (strcmp(mn, "BRI") == 0) {
+        return BRI;
+    }
+    else if (strcmp(mn, "BZT") == 0) {
+        return BZT;
+    }
+    else if (strcmp(mn, "BZF") == 0) {
+        return BZF;
+    }
+    else if (strcmp(mn, "BNT") == 0) {
+        return BNT;
+    } 
+    else if (strcmp(mn, "BNF") == 0) {
+        return BNF;
+    }
+    else if (strcmp(mn, "INP") == 0) {
+        return INP;
+    }
+    else if (strcmp(mn, "OUT") == 0) {
+        return OUT;
+    }
+    else if (strcmp(mn, "STP") == 0) {
+        return STP;
+    } 
+    else if (strcmp(mn, "NOP") == 0) {
+        return NOP;
+    }
+
+    return -1;
+}
+
+programme *read_assembler_file(char *name_file) {
     
     FILE *f = fopen(name_file, "r");
     if (f == NULL) {
         perror("Erreur ouverture fichier");
-        return EXIT_FAILURE;
     }
 
     char buffer[256];
     char label[31];
-    char mnemonique[31];
+    char txt_mnemonique[31];
     char txt_op[31];
+
+    programme *prog = NULL;
 
     while (fgets(buffer, sizeof(buffer), f) != NULL) {
         if(buffer[0] != '*') {
             if (isspace((unsigned char)buffer[0])) {
-                if (sscanf(buffer, "%30s %30s", mnemonique, txt_op) == 2) {
+                if (sscanf(buffer, "%30s %30s", txt_mnemonique, txt_op) == 2) {
                     adressage ad = read_adressage(txt_op);
                     int valeur = read_symbol(txt_op);
-                    printf("Mnemonique : %s\n", mnemonique);
+                    mnemonique mn = read_mnemonique(txt_mnemonique);
+                    operande *op = create_operand(ad, valeur);
+                    instruction *instr = create_instruction("", mn, *op);
+                    prog = insert_queue_instruction_programme(prog, instr);
+                    
+
+                    printf("Mnemonique : %s\n", txt_mnemonique);
                     printf("Operande : %s\n", txt_op);
                     printf("Adressage : %c\n", ad);
                     printf("Valeur : %d\n", valeur);
                 }
             } else {
-                if (sscanf(buffer, "%30s %30s %30s", label, mnemonique, txt_op) == 3) {
+                if (sscanf(buffer, "%30s %30s %30s", label, txt_mnemonique, txt_op) == 3) {
                     adressage ad = read_adressage(txt_op);
                     int valeur = read_symbol(txt_op);
+                    mnemonique mn = read_mnemonique(txt_mnemonique);
+                    operande *op = create_operand(ad, valeur);
+                    instruction *instr = create_instruction(label, mn, *op);
+                    prog = insert_queue_instruction_programme(prog, instr);
+
                     printf("Label : %s\n", label);
-                    printf("Mnemonique : %s\n", mnemonique);
+                    printf("Mnemonique : %s\n", txt_mnemonique);
                     printf("Operande : %s\n", txt_op);
                     printf("Adressage : %c\n", ad);
                     printf("Valeur : %d\n", valeur);
@@ -148,10 +257,9 @@ char read_assembler_file(char *name_file) {
 
     if (fclose(f) != 0) {
         perror("Erreur fermeture fichier");
-        return EXIT_FAILURE;
     }
 
-    return EXIT_SUCCESS;
+    return prog;
 }
 
 unsigned int convert_to_binary_op(adressage op) {
@@ -198,5 +306,16 @@ int main() {
 
     printf("Instruction : %d %d %d", inst1->mn, inst1->op.ad, inst1->op.symbol);
 
-    read_assembler_file("test.m2m");
+    programme *p = read_assembler_file("test.m2m");
+
+    while (p != NULL) {
+        printf("Le programme - label : %s mnemo : %d adressage : %c symbol : %d\n",
+            p->instr->label,
+            (int)p->instr->mn,
+            (char)p->instr->op.ad,
+            p->instr->op.symbol);
+
+        p = p->next;
+    }
+    
 }
