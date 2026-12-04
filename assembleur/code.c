@@ -32,22 +32,31 @@ typedef enum {
     op_symbole = ' '
 } adressage;
 <<<<<<< HEAD
+<<<<<<< HEAD
 
 typedef
 =======
 >>>>>>> 16e0852 (fix: change operande struct (addr + value))
+=======
+>>>>>>> 16e085252ca1034d8ec637da17626eed958655a8
 
 char *label;
 
 int symbol = '0';
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 =======
+=======
+>>>>>>> 16e085252ca1034d8ec637da17626eed958655a8
 typedef struct {
     adressage ad;
     int symbol;
 } operande;
+<<<<<<< HEAD
 >>>>>>> 16e0852 (fix: change operande struct (addr + value))
+=======
+>>>>>>> 16e085252ca1034d8ec637da17626eed958655a8
 
 typedef struct {
     char *label;
@@ -57,17 +66,24 @@ typedef struct {
     int symbol;
 =======
     operande op;
+<<<<<<< HEAD
 >>>>>>> 16e0852 (fix: change operande struct (addr + value))
+=======
+>>>>>>> 16e085252ca1034d8ec637da17626eed958655a8
 } instruction;
 
 
 typedef struct instruction *instructions;
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 instruction *create_instruction(char *l, mnemonique a, adressage b, int addr) {
 =======
 instruction *create_instruction(char *l, mnemonique a, operande c) {
 >>>>>>> 16e0852 (fix: change operande struct (addr + value))
+=======
+instruction *create_instruction(char *l, mnemonique a, operande c) {
+>>>>>>> 16e085252ca1034d8ec637da17626eed958655a8
     instruction *ins = malloc(sizeof(instruction));
 
     if(ins == NULL) {
@@ -79,6 +95,7 @@ instruction *create_instruction(char *l, mnemonique a, operande c) {
     }
 
     ins->mn = a;
+<<<<<<< HEAD
 <<<<<<< HEAD
     ins->op = b;
     ins->symbol = addr;
@@ -97,6 +114,9 @@ operande *create_operand(char *l, adressage a, int val) {
 =======
     ins->op = c;
 >>>>>>> 16e0852 (fix: change operande struct (addr + value))
+=======
+    ins->op = c;
+>>>>>>> 16e085252ca1034d8ec637da17626eed958655a8
     return ins;
 }
 
@@ -173,8 +193,12 @@ unsigned int convert_to_binary_mnemonique(mnemonique mn) {
     return 0;
 }
 
+<<<<<<< HEAD
 void read_white_space() {
 }
+=======
+void read_white_space() {}
+>>>>>>> 16e085252ca1034d8ec637da17626eed958655a8
 
 void read_operand() {
 
