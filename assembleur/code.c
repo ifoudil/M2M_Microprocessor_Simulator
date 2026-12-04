@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
@@ -262,6 +263,17 @@ programme *read_assembler_file(char *name_file) {
     return prog;
 }
 
+// unsigned int convert_to_binary_op(adressage op) {
+//     switch (op) {
+//         case op_direct: return 0b01;
+//         case op_indexe: return 0b11;
+//         case op_indirect: return 0b10;
+//         case op_symbole: return 0b00;
+//     }
+//     return 0;
+
+// }
+
 unsigned int convert_to_binary_op(adressage op) {
     switch (op) {
         case op_direct: return 0b01;
@@ -294,37 +306,68 @@ unsigned int convert_to_binary_mnemonique(mnemonique mn) {
     return 0;
 }
 
-char *convert_to_binary_value(int val) {
-    static char result[10];
-    unsigned int n = (unsigned int)val;
-    for (int i = 8; i >= 0; i--) {
-        result[i] = (n & 1) + '0';
-        n = n >> 1;
-    }
-    result[9] = '\0';
-    return result;
+// char *convert_to_binary_value(int val) {
+//     static char result[10];
+//     unsigned int n = (unsigned int)val;
+//     for (int i = 8; i >= 0; i--) {
+//         result[i] = (n & 1) + '0';
+//         n = n >> 1;
+//     }
+//     result[9] = '\0';
+//     return result;
+// }
+
+unsigned int convert_to_binary_value(int val) {
+    return (unsigned int)val & 0x1FF;
 }
 
-char *convert_to_binary_instruction(instruction *inst) {
-    static char result[17];
-    char *val = convert_to_binary_value(inst->op.symbol);
+// char *convert_to_binary_instruction(instruction *inst) {
+//     static char result[17];
+//     char *val = convert_to_binary_value(inst->op.symbol);
+//     for (int i = 0; i < 9; i++) {
+//         result[i] = val[i];
+//     }
+//     unsigned int ad = convert_to_binary_op(inst->op.ad);
+//     for (int i = 0; i < 2; i++) {
+//         result[9 + i] = ((ad >> (1 - i)) & 1) + '0';
+//     }
+//     unsigned int mn = convert_to_binary_mnemonique(inst->mn);
+//     for (int i = 0; i < 5; i++) {
+//         result[11 + i] = ((mn >> (4 - i)) & 1) + '0';
+//     }
+//     result[16] = '\0';
+//     return result;
+// }
+
+unsigned int convert_to_binary_instruction(instruction *inst) {
+    unsigned int result = 0;
+    
+    unsigned int val = convert_to_binary_value(inst->op.symbol);
     for (int i = 0; i < 9; i++) {
-        result[i] = val[i];
+        result = (result << 1) | ((val >> (8 - i)) & 1);
     }
+
     unsigned int ad = convert_to_binary_op(inst->op.ad);
     for (int i = 0; i < 2; i++) {
-        result[9 + i] = ((ad >> (1 - i)) & 1) + '0';
+        result = (result << 1) | ((ad  >> (1 - i)) & 1);
     }
+
     unsigned int mn = convert_to_binary_mnemonique(inst->mn);
     for (int i = 0; i < 5; i++) {
-        result[11 + i] = ((mn >> (4 - i)) & 1) + '0';
+        result = (result << 1) | ((mn >> (4 - i)) & 1);
     }
-    result[16] = '\0';
+
     return result;
 }
 
 void read_white_space() {
 
+}
+
+void display_bin(unsigned int n, int nb_bit) {
+    for(int i = nb_bit -1; i >= 0; i--) {
+        putchar(((n >> i) & 1) + '0');
+    }
 }
 
 int main() { 
@@ -349,7 +392,10 @@ int main() {
     
     read_assembler_file("test.m2m");
 
-    printf("Valeur binaire : %s\n", convert_to_binary_value(7));
-    printf("Instruction binaire : %s\n", convert_to_binary_instruction(inst1));
+    printf("\nValeur binaire : ");
+    display_bin(convert_to_binary_value(-7), 9);
+
+    printf("\nValeur instruction : ");
+    display_bin(convert_to_binary_instruction(inst1), 16);
 
 }
