@@ -263,17 +263,6 @@ programme *read_assembler_file(char *name_file) {
     return prog;
 }
 
-// unsigned int convert_to_binary_op(adressage op) {
-//     switch (op) {
-//         case op_direct: return 0b01;
-//         case op_indexe: return 0b11;
-//         case op_indirect: return 0b10;
-//         case op_symbole: return 0b00;
-//     }
-//     return 0;
-
-// }
-
 unsigned int convert_to_binary_op(adressage op) {
     switch (op) {
         case op_direct: return 0b01;
@@ -306,38 +295,9 @@ unsigned int convert_to_binary_mnemonique(mnemonique mn) {
     return 0;
 }
 
-// char *convert_to_binary_value(int val) {
-//     static char result[10];
-//     unsigned int n = (unsigned int)val;
-//     for (int i = 8; i >= 0; i--) {
-//         result[i] = (n & 1) + '0';
-//         n = n >> 1;
-//     }
-//     result[9] = '\0';
-//     return result;
-// }
-
 unsigned int convert_to_binary_value(int val) {
     return (unsigned int)val & 0x1FF;
 }
-
-// char *convert_to_binary_instruction(instruction *inst) {
-//     static char result[17];
-//     char *val = convert_to_binary_value(inst->op.symbol);
-//     for (int i = 0; i < 9; i++) {
-//         result[i] = val[i];
-//     }
-//     unsigned int ad = convert_to_binary_op(inst->op.ad);
-//     for (int i = 0; i < 2; i++) {
-//         result[9 + i] = ((ad >> (1 - i)) & 1) + '0';
-//     }
-//     unsigned int mn = convert_to_binary_mnemonique(inst->mn);
-//     for (int i = 0; i < 5; i++) {
-//         result[11 + i] = ((mn >> (4 - i)) & 1) + '0';
-//     }
-//     result[16] = '\0';
-//     return result;
-// }
 
 unsigned int convert_to_binary_instruction(instruction *inst) {
     unsigned int result = 0;
