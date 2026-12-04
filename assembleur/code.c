@@ -102,6 +102,7 @@ char read_assembler_file(char *name_file) {
     }
 
     return EXIT_SUCCESS;
+<<<<<<< HEAD
 }
 
 unsigned int convert_to_binary_op(operande op) {
@@ -112,6 +113,9 @@ unsigned int convert_to_binary_op(operande op) {
         case op_symbole: return 00;
     }
     return 0;
+=======
+
+>>>>>>> 4802edf3a3ee817ce34f81265402c24327879491
 }
 
 unsigned int convert_to_binary_mnemonique(mnemonique mn) {
@@ -135,17 +139,7 @@ unsigned int convert_to_binary_mnemonique(mnemonique mn) {
     return 0;
 }
 
-<<<<<<< HEAD
-<<<<<<< HEAD
 void read_white_space() {
-    
-=======
-void read_white_space()
-=======
-void read_white_space() {
->>>>>>> 4802edf (fix : add curly bracket)
-
->>>>>>> b21e4e3 (feat: convert mnemonique to bin)
 }
 
 void read_operand() {
@@ -167,10 +161,4 @@ int main() {
     printf("Instruction : %d %d %d", inst1->mn, inst1->op, inst1->adressage);
 
     read_assembler_file("test.m2m");
-
-<<<<<<< HEAD
-=======
-
-
->>>>>>> b21e4e3 (feat: convert mnemonique to bin)
 }
