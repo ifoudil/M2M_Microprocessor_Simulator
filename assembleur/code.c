@@ -31,25 +31,43 @@ typedef enum {
     op_indirect = '*',
     op_symbole = ' '
 } adressage;
+<<<<<<< HEAD
 
 typedef
+=======
+>>>>>>> 16e0852 (fix: change operande struct (addr + value))
 
 char *label;
 
 int symbol = '0';
 
+<<<<<<< HEAD
+=======
+typedef struct {
+    adressage ad;
+    int symbol;
+} operande;
+>>>>>>> 16e0852 (fix: change operande struct (addr + value))
 
 typedef struct {
     char *label;
     mnemonique mn;
+<<<<<<< HEAD
     adressage op;
     int symbol;
+=======
+    operande op;
+>>>>>>> 16e0852 (fix: change operande struct (addr + value))
 } instruction;
 
 
 typedef struct instruction *instructions;
 
+<<<<<<< HEAD
 instruction *create_instruction(char *l, mnemonique a, adressage b, int addr) {
+=======
+instruction *create_instruction(char *l, mnemonique a, operande c) {
+>>>>>>> 16e0852 (fix: change operande struct (addr + value))
     instruction *ins = malloc(sizeof(instruction));
 
     if(ins == NULL) {
@@ -61,6 +79,7 @@ instruction *create_instruction(char *l, mnemonique a, adressage b, int addr) {
     }
 
     ins->mn = a;
+<<<<<<< HEAD
     ins->op = b;
     ins->symbol = addr;
     return ins;
@@ -75,6 +94,9 @@ operande *create_operand(char *l, adressage a, int val) {
 
     ins->op = a;
     ins->symbol = val;
+=======
+    ins->op = c;
+>>>>>>> 16e0852 (fix: change operande struct (addr + value))
     return ins;
 }
 
