@@ -30,23 +30,27 @@ typedef enum {
     op_indexe = '#',
     op_indirect = '*',
     op_symbole = ' '
-} operande;
+} adressage;
 
 char *label;
 
-int adressage = '0';
+int symbol = '0';
+
+typedef struct {
+    adressage ad;
+    int symbol;
+} operande;
 
 typedef struct {
     char *label;
     mnemonique mn;
     operande op;
-    int adressage;
 } instruction;
 
 
 typedef struct instruction *instructions;
 
-instruction *create_instruction(char *l, mnemonique a, operande b, int addr) {
+instruction *create_instruction(char *l, mnemonique a, operande c) {
     instruction *ins = malloc(sizeof(instruction));
 
     if(ins == NULL) {
@@ -58,8 +62,7 @@ instruction *create_instruction(char *l, mnemonique a, operande b, int addr) {
     }
 
     ins->mn = a;
-    ins->op = b;
-    ins->adressage = addr;
+    ins->op = c;
     return ins;
 }
 
@@ -104,7 +107,7 @@ char read_assembler_file(char *name_file) {
     return EXIT_SUCCESS;
 }
 
-unsigned int convert_to_binary_op(operande op) {
+unsigned int convert_to_binary_op(adressage op) {
     switch (op) {
         case op_direct: return 01;
         case op_indexe: return 11;
@@ -135,15 +138,13 @@ unsigned int convert_to_binary_mnemonique(mnemonique mn) {
     return 0;
 }
 
-void read_white_space() {
-    
-}
+void read_white_space() {}
 
 void read_operand() {
 
 }
 
-void read_adressage() {
+void read_symbol() {
 
 }
 
@@ -155,7 +156,7 @@ int main() {
 
     instruction *inst1 = create_instruction("", STA, op_symbole, 5);
 
-    printf("Instruction : %d %d %d", inst1->mn, inst1->op, inst1->adressage);
+    printf("Instruction : %d %d %d", inst1->mn, inst1->op, inst1->symbol);
 
     read_assembler_file("test.m2m");
 
