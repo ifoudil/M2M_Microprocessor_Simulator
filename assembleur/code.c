@@ -102,7 +102,6 @@ char read_assembler_file(char *name_file) {
     }
 
     return EXIT_SUCCESS;
-<<<<<<< HEAD
 }
 
 unsigned int convert_to_binary_op(operande op) {
@@ -113,9 +112,7 @@ unsigned int convert_to_binary_op(operande op) {
         case op_symbole: return 00;
     }
     return 0;
-=======
 
->>>>>>> 4802edf3a3ee817ce34f81265402c24327879491
 }
 
 unsigned int convert_to_binary_mnemonique(mnemonique mn) {
