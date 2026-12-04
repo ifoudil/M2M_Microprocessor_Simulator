@@ -32,6 +32,11 @@ typedef enum {
     op_symbole = ' '
 } adressage;
 
+typedef enum {
+    space = ' ',
+    tab = '\t'
+} whitespace;
+
 char *label;
 
 int symbol = '0';
@@ -79,6 +84,29 @@ operande *create_operand(adressage a, int val) {
     return op;
 }
 
+char read_adressage(char *buffer) {
+    if (buffer[0] == '&') {
+        return op_direct;
+    } else if (buffer[0] == '#') {
+        return op_indexe;
+    } else if (buffer[0] == '*') {
+        return op_indirect;
+    } else {
+        return op_symbole;
+    }
+}
+
+int read_symbol(char *buffer) {
+    int valeur;
+    if (buffer[0] == '&' || buffer[0] == '#' || buffer[0] == '*') {
+        buffer++; 
+    }
+    if (sscanf(buffer, "%d", &valeur) != 1) {
+        return 0;
+    }
+    return valeur;
+}
+
 char read_assembler_file(char *name_file) {
     
     FILE *f = fopen(name_file, "r");
@@ -87,24 +115,30 @@ char read_assembler_file(char *name_file) {
         return EXIT_FAILURE;
     }
 
-    fprintf(f, "Fichier ouvert");
-
     char buffer[256];
-    char label[4];
-    char mnemonique[3];
-    int valeur;
+    char label[31];
+    char mnemonique[31];
+    char txt_op[31];
 
     while (fgets(buffer, sizeof(buffer), f) != NULL) {
         if(buffer[0] != '*') {
             if (isspace((unsigned char)buffer[0])) {
-                if (sscanf(buffer, "%30s %d", mnemonique, &valeur) == 2) {
+                if (sscanf(buffer, "%30s %30s", mnemonique, txt_op) == 2) {
+                    adressage ad = read_adressage(txt_op);
+                    int valeur = read_symbol(txt_op);
                     printf("Mnemonique : %s\n", mnemonique);
+                    printf("Operande : %s\n", txt_op);
+                    printf("Adressage : %c\n", ad);
                     printf("Valeur : %d\n", valeur);
                 }
             } else {
-                if (sscanf(buffer, "%30s %s %s %d", label, mnemonique, &valeur) == 3) {
+                if (sscanf(buffer, "%30s %30s %30s", label, mnemonique, txt_op) == 3) {
+                    adressage ad = read_adressage(txt_op);
+                    int valeur = read_symbol(txt_op);
                     printf("Label : %s\n", label);
                     printf("Mnemonique : %s\n", mnemonique);
+                    printf("Operande : %s\n", txt_op);
+                    printf("Adressage : %c\n", ad);
                     printf("Valeur : %d\n", valeur);
                 }
             }
@@ -122,10 +156,10 @@ char read_assembler_file(char *name_file) {
 
 unsigned int convert_to_binary_op(adressage op) {
     switch (op) {
-        case op_direct: return 01;
-        case op_indexe: return 11;
-        case op_indirect: return 10;
-        case op_symbole: return 00;
+        case op_direct: return 0b01;
+        case op_indexe: return 0b11;
+        case op_indirect: return 0b10;
+        case op_symbole: return 0b00;
     }
     return 0;
 
@@ -152,17 +186,7 @@ unsigned int convert_to_binary_mnemonique(mnemonique mn) {
     return 0;
 }
 
-void read_white_space() {}
-
-void read_operand() {
-
-}
-
-void read_symbol() {
-
-}
-
-void read_symbol() {
+void read_white_space() {
 
 }
 
@@ -172,7 +196,7 @@ int main() {
 
     instruction *inst1 = create_instruction("", STA, *op1);
 
-    printf("Instruction : %d %d %d", inst1->mn, inst1->op);
+    printf("Instruction : %d %d %d", inst1->mn, inst1->op.ad, inst1->op.symbol);
 
     read_assembler_file("test.m2m");
 }
