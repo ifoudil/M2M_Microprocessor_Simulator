@@ -106,6 +106,17 @@ mnemonique read_mnemonique(unsigned int code) {
     }
 }
 
+bool check_validity_instruction(mnemonique me, unsigned int addr) {
+    if((me == STA || me == STX) && addr == 0) {
+        return false;
+    } 
+    else if((me == INP || me == OUT || me == STP) && addr != 0) {
+        return false;
+    }
+
+    return true;
+}
+
 int main() {
     central_unit cpu = {0};
 
@@ -123,12 +134,21 @@ int main() {
 
     for (int i = 0; i < nb_words; i++) {
         uint16_t instr = cpu.memory[i];
-        printf("[%03d] brut=0x%04X | mnemo=%u | adr=%u | val=%u\n",
-               i,
-               instr,
-               read_mnemonique(recover_mnemonique(instr)),
-               recover_adressage(instr),
-               recover_symbol_value(instr));
+        unsigned int me_bin = recover_mnemonique(instr);
+        unsigned int addr_bin = recover_adressage(instr);
+        unsigned int val_bin = recover_symbol_value(instr);
+
+        mnemonique me_ass = read_mnemonique(me_bin);
+
+        if((int)me_ass == -1) {
+            printf("[%03d] brut=0x%04X | ERREUR CODE-OP (code=%u)\n", i, instr, me_bin);
+        } 
+        else if(!check_validity_instruction(me_ass, addr_bin)){
+            printf("[%03d] brut=0x%04X | ERREUR ADDR-MODE (code=%u, adr=%u)\n", i, instr, me_bin, addr_bin);
+        } 
+        else {
+            printf("[%03d] brut=0x%04X | mnemo=%u | adr=%u | val=%u\n", i, instr, me_bin, addr_bin, val_bin);
+        }
     }
     
 }
