@@ -1,0 +1,34 @@
+    	LDA	1	ACC = 1
+    	STA	&tp0	tmp = ACC
+    	LDA	2	ACC = 2
+    	ADA	2    
+    	LDA	2	ACC = 2
+    	ADA	2    
+    	LDA	2	ACC = 2
+    	ADA	2    
+    	ADA	&tp0    
+    	LDA	1	ACC = 1
+    	ADA	2    
+    	STA	&tp1	tmp = ACC
+    	LDA	1	ACC = 1
+    	ADA	2    
+    	ADA	&tp1    
+    	LDA	1	ACC = 1
+    	ADA	2    
+    	STA	&tp2	tmp = ACC
+    	LDA	1	ACC = 1
+    	ADA	2    
+    	ADA	&tp2    
+    	LDA	1	ACC = 1
+    	ADA	2    
+    	STA	&tp3	tmp = ACC
+    	LDA	1	ACC = 1
+    	ADA	2    
+    	ADA	&tp3    
+    	SBA	5    
+    	ADA	3    
+    	STP	0    
+tp0	DAT 1	&0x1E
+tp1	DAT 1	&0x1F
+tp2	DAT 1	&0x20
+tp3	DAT 1	&0x21

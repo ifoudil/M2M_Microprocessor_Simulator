@@ -1,0 +1,25 @@
+    	LDA	18	ACC = 18
+    	STA	&a	a = ${ACC}
+    	LDA	12	ACC = 12
+    	STA	&b	b = ${ACC}
+w0	LDA	&a	ACC = ${a}
+    	CPA	&b    
+    	BZV	&we2    
+    	BRI	&wb1    
+wb1	LDA	&a	ACC = ${a}
+    	CPA	&b    
+    	BZV	&els5    
+    	BNF	&els5    
+    	BRI	&th3    
+th3	LDA	&a	ACC = ${a}
+    	SBA	&b    
+    	STA	&a	a = ${ACC}
+    	BRI	&ei4    
+els5	LDA	&b	ACC = ${b}
+    	SBA	&a    
+    	STA	&b	b = ${ACC}
+ei4	BRI	&w0    
+we2	LDA	&a	ACC = ${a}
+    	STP	0    
+a	DAT 1	&0x17
+b	DAT 1	&0x18

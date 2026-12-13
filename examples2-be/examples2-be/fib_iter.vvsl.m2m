@@ -1,0 +1,37 @@
+    	LDA	10	ACC = 10
+    	STA	&n	n = ${ACC}
+    	LDA	&n	ACC = ${n}
+    	CPA	2    
+    	BNF	&ei1    
+    	BRI	&th0    
+th0	LDA	0	ACC = 0
+    	STA	&a	a = ${ACC}
+    	LDA	1	ACC = 1
+    	STA	&b	b = ${ACC}
+    	LDA	2	ACC = 2
+    	STA	&i	i = ${ACC}
+w2	LDA	&i	ACC = ${i}
+    	CPA	&n    
+    	BZV	&wb3    
+    	BNV	&wb3    
+    	BRI	&we4    
+wb3	LDA	&a	ACC = ${a}
+    	ADA	&b    
+    	STA	&temp	temp = ${ACC}
+    	LDA	&b	ACC = ${b}
+    	STA	&a	a = ${ACC}
+    	LDA	&temp	ACC = ${temp}
+    	STA	&b	b = ${ACC}
+    	LDA	&i	ACC = ${i}
+    	ADA	1    
+    	STA	&i	i = ${ACC}
+    	BRI	&w2    
+we4	LDA	&b	ACC = ${b}
+    	STA	&n	n = ${ACC}
+ei1	LDA	&n	ACC = ${n}
+    	STP	0    
+a	DAT 1	&0x20
+b	DAT 1	&0x21
+i	DAT 1	&0x22
+n	DAT 1	&0x23
+temp	DAT 1	&0x24

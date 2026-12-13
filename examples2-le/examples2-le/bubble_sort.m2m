@@ -1,0 +1,87 @@
+    	LDA	8	ACC = 8
+    	STA	&n	n = ${ACC}
+    	LDA	0	ACC = 0
+    	STA	&i	i = ${ACC}
+w0	LDA	&i	ACC = ${i}
+    	CPA	&n    
+    	BNV	&wb1    
+    	BRI	&we2    
+wb1	LDA	0	ACC = 0
+    	STA	&j	j = ${ACC}
+w3	LDA	&n	ACC = ${n}
+    	SBA	&i    
+    	SBA	1    
+    	STA	&tp0	tmp = ${{ACC}}
+    	LDA	&j	ACC = ${j}
+    	CPA	&tp0    
+    	BNV	&wb4    
+    	BRI	&we5    
+wb4	LDA	&j	ACC = ${j}
+    	ADA	1    
+    	STA	&tp2	tmp = ACC
+    	LDX	&tp2	XR = tp2
+    	LDA	#arr	ACC = array[XR]
+    	STA	&tp1	tmp = ${{ACC}}
+    	LDA	&j	ACC = ${j}
+    	STA	&tp3	tmp = ACC
+    	LDX	&tp3	XR = tp3
+    	LDA	#arr	ACC = array[XR]
+    	CPA	&tp1    
+    	BZV	&ei7    
+    	BNF	&ei7    
+    	BRI	&th6    
+th6	LDA	&j	ACC = ${j}
+    	STA	&tp4	tmp = ACC
+    	LDX	&tp4	XR = tp4
+    	LDA	#arr	ACC = array[XR]
+    	STA	&tmp	tmp = ${ACC}
+    	LDA	&j	ACC = ${j}
+    	ADA	1    
+    	STA	&tp5	tmp = ACC
+    	LDX	&tp5	XR = tp5
+    	LDA	#arr	ACC = array[XR]
+    	STA	&tp6	tp6 = ACC
+    	LDA	&j	ACC = ${j}
+    	STA	&tp7	tp7 = ACC
+    	LDX	&tp7	XR = tp7
+    	LDA	&tp6	ACC = valeur à stocker
+    	STA	#arr    
+    	LDA	&tmp	ACC = ${tmp}
+    	STA	&tp8	tp8 = ACC
+    	LDA	&j	ACC = ${j}
+    	ADA	1    
+    	STA	&tp9	tp9 = ACC
+    	LDX	&tp9	XR = tp9
+    	LDA	&tp8	ACC = valeur à stocker
+    	STA	#arr    
+ei7	LDA	&j	ACC = ${j}
+    	ADA	1    
+    	STA	&j	j = ${ACC}
+    	BRI	&w3    
+we5	LDA	&i	ACC = ${i}
+    	ADA	1    
+    	STA	&i	i = ${ACC}
+    	BRI	&w0    
+we2	STP	0    
+arr	VAR 8	&0x41
+    	VAR 2	&0x42
+    	VAR 7	&0x43
+    	VAR 6	&0x44
+    	VAR 1	&0x45
+    	VAR 3	&0x46
+    	VAR 5	&0x47
+    	VAR 4	&0x48
+i	DAT 1	&0x49
+j	DAT 1	&0x4A
+n	DAT 1	&0x4B
+tmp	DAT 1	&0x4C
+tp0	DAT 1	&0x4D
+tp1	DAT 1	&0x4E
+tp2	DAT 1	&0x4F
+tp3	DAT 1	&0x50
+tp4	DAT 1	&0x51
+tp5	DAT 1	&0x52
+tp6	DAT 1	&0x53
+tp7	DAT 1	&0x54
+tp8	DAT 1	&0x55
+tp9	DAT 1	&0x56
