@@ -66,7 +66,7 @@ unsigned int recover_adressage(unsigned instr) {
  * Arguments : name_file (nom du fichier) et memory (tableur mémoire de taille MEM_SIZE = 512)
  * Valeur : nombre de mot chargé en mémoire = nombre d'instruction chargé dans la mémoire */
 int read_binary_program_file(char *name_file, uint16_t memory[]) {
-    FILE *f = fopen(name_file, "r");
+    FILE *f = fopen(name_file, "rb");
     uint16_t word;
     int size = sizeof(uint16_t);
     int i = 0;
@@ -123,7 +123,7 @@ mnemonique read_mnemonique(unsigned int code) {
  * Arguments : me (mnemonique assembleur = enum) et addr (mode d'adressage)
  * Valeur : true si adressage/instruction valide et false si pas valide */
 bool check_validity_instruction(mnemonique me, unsigned int addr) {
-    if((me == STA || me == STX || me == BRI || me == BZT || me == BZF || me == BNT || me == BNF) && addr == 0) {
+    if((me == STA || me == STX) && addr == 0) {
         return false;
     } 
     else if((me == INP || me == OUT || me == STP || me == NOP) && addr != 0) {
@@ -248,7 +248,7 @@ int do_operations(central_unit *cpu, mnemonique me, int16_t op_val, int16_t addr
             break;
         case INP:
             if(scanf("%hd", &cpu->acc) != 1){
-                fprintf(stderr, "Erreur INP");
+                printf("Erreur INP\n");
                 return -1;
             }
             update_status(cpu, cpu->acc);
@@ -257,6 +257,7 @@ int do_operations(central_unit *cpu, mnemonique me, int16_t op_val, int16_t addr
             printf("%d\n", cpu->acc);
             break;
         case STP:
+            printf("Avant STP : ACC = %d, XR = %d\n", cpu->acc, cpu->xr);
             cpu->acc = op_val;
             return 1;
         case NOP:
@@ -272,7 +273,7 @@ int do_operations(central_unit *cpu, mnemonique me, int16_t op_val, int16_t addr
  * Valeur : 0 si execution continue, 1 si arret programme (STP), -1 si erreur */
 int execute_instruction(central_unit *cpu) {
     if(cpu->pc < 0 || cpu->pc > MEM_SIZE-1 ){
-        printf("Erreur d'adress");
+        printf("Erreur d'adresse");
         return -1;
     }
 
@@ -285,12 +286,12 @@ int execute_instruction(central_unit *cpu) {
     mnemonique me_ass = read_mnemonique(me);
 
     if((int)me_ass == -1){
-        fprintf(stderr, "erreur code operande");
+        printf("Erreur code operande");
         return -1;
     }
 
     if(!check_validity_instruction(me_ass, addr)){
-        fprintf(stderr, "erreur adressage mode");
+        printf("Erreur adressage mode");
         return -1;
     }
 
@@ -301,6 +302,7 @@ int execute_instruction(central_unit *cpu) {
 
     if(addr == 0) {
         op_val = find_real_symbol_value(syb);
+        addr_val = (int16_t)syb;
     } else {
         addr_val = find_real_adressage(cpu, addr, syb);
         
@@ -314,38 +316,29 @@ int execute_instruction(central_unit *cpu) {
     return do_operations(cpu, me_ass, op_val, addr_val);
 }
 
-int main() {
+int main(int argc, char *argv[]) {
+    if(argc != 2){
+        printf("Erreur, nom du fichier manquant\n");
+        return 1;
+    }
+
     central_unit cpu = {0};
 
-    unsigned int bin_instr = 0b1101010110110010;
-    unsigned int me = recover_mnemonique(bin_instr);
-    unsigned int adr = recover_adressage(bin_instr);
-    unsigned int syb = recover_symbol_value(bin_instr);
-
-    int nb_words = read_binary_program_file("addition.bin", cpu.memory);
-
-    printf("0b1101010110110010\n");
-    printf("mnemonique : %05b\n ", me);
-    printf("adressage : %02b\n ", adr);
-    printf("symbol : %09b\n ", syb);
-
-    for (int i = 0; i < nb_words; i++) {
-        uint16_t instr = cpu.memory[i];
-        unsigned int me_bin = recover_mnemonique(instr);
-        unsigned int addr_bin = recover_adressage(instr);
-        unsigned int val_bin = recover_symbol_value(instr);
-
-        mnemonique me_ass = read_mnemonique(me_bin);
-
-        if((int)me_ass == -1) {
-            printf("[%03d] brut=0x%04X | ERREUR CODE-OP (code=%u)\n", i, instr, me_bin);
-        } 
-        else if(!check_validity_instruction(me_ass, addr_bin)){
-            printf("[%03d] brut=0x%04X | ERREUR ADDR-MODE (code=%u, adr=%u)\n", i, instr, me_bin, addr_bin);
-        } 
-        else {
-            printf("[%03d] brut=0x%04X | mnemo=%u | adr=%u | val=%u\n", i, instr, me_bin, addr_bin, val_bin);
-        }
+    if(read_binary_program_file(argv[1], cpu.memory) < 0){
+        printf("Erreur, problème de lecture du fichier\n");
+        return 1;
     }
-    
+
+    int status = 0;
+
+    while (status == 0) {
+        status = execute_instruction(&cpu);
+    }
+
+    if(status == -1) {
+        printf("Erreur, problème d'execution à l'adresse %d\n", cpu.pc);
+        return 1;
+    }
+
+    return 0;
 }
