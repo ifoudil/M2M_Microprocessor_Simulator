@@ -38,6 +38,17 @@ typedef enum {
     tab = '\t'
 } whitespace;
 
+typedef enum {
+    type_inst,
+    type_dir
+} type_ligne;
+
+typedef enum {
+    dir_dat = 'DAT',
+    dir_var = 'VAR',
+    dir_con= 'CON'
+} type_directive;
+
 char *label;
 
 int symbol = '0';
@@ -51,6 +62,7 @@ typedef struct {
     char *label;
     mnemonique mn;
     operande op;
+    char operand_txt[31];
 } instruction;
 
 
@@ -60,6 +72,24 @@ typedef struct programme{
     instruction *instr;
     struct programme *next;
 } programme;
+
+typedef struct directive {
+    char *label;
+    type_directive dir;
+    int nb;
+    struct directive *next;
+} directive;
+
+typedef struct {
+    programme *instructions;
+    directive *directives;
+} programme_directives;
+
+typedef struct table_symboles {
+    char *label;
+    int valeur;
+    struct table_symboles *next;
+} table_symboles;
 
 programme *insert_queue_instruction_programme(programme *prog, instruction *new_instr) {
     programme *elt;
@@ -91,6 +121,41 @@ programme *insert_queue_instruction_programme(programme *prog, instruction *new_
     return prog;
 }
 
+directive *insert_queue_directive(directive *liste, directive *new_dir) {
+
+    if(new_dir == NULL) {
+        return liste;
+    }
+
+    if (liste == NULL) {
+        return new_dir;
+    }
+
+    directive *tmp = liste;
+
+    while(tmp->next != NULL) {
+        tmp = tmp->next;
+    }
+
+    tmp->next = new_dir;
+
+    return liste;
+}
+
+table_symboles *insert_queue_table(table_symboles *t, table_symboles *new_t) {
+    if (new_t == NULL) {
+        return t;
+    }
+    if (t == NULL) {
+        return new_t;
+    }
+    table_symboles *tmp = t;
+    while (tmp->next != NULL) {
+        tmp = tmp->next;
+    }
+    tmp->next = new_t;
+    return t;
+}
 
 instruction *create_instruction(char *l, mnemonique a, operande b) {
     instruction *ins = malloc(sizeof(instruction));
@@ -100,7 +165,8 @@ instruction *create_instruction(char *l, mnemonique a, operande b) {
     }
 
     if(l != NULL) {
-        ins->label = l;
+        ins->label = malloc(strlen(l) + 1);
+        strcpy(ins->label, l);
     }
 
     ins->mn = a;
@@ -118,6 +184,66 @@ operande *create_operand(adressage a, int val) {
     op->ad = a;
     op->symbol = val;
     return op;
+}
+
+directive *create_directive(char *l, type_directive type, int nb) {
+    directive *dir = malloc(sizeof(directive));
+
+    if(dir == NULL) {
+        return NULL;
+    }
+    if (l != NULL) {
+        dir->label = malloc(strlen(l) + 1);
+        strcpy(dir->label, l);
+    }
+    dir->dir = type;
+    dir->nb = nb;
+    dir->next = NULL;
+
+    return dir;
+}
+
+table_symboles *create_table(char *l, int valeur) {
+    table_symboles *table = malloc(sizeof(table_symboles));
+    if (table == NULL) {
+        return NULL;
+    }
+    table->label = malloc(strlen(l) + 1);
+    table->valeur = valeur;
+    table->next = NULL;
+    return table;
+}
+
+table_symboles *insert_queue_table_symboles(table_symboles *table, char *label, int valeur) {
+    table_symboles *new = malloc(sizeof(table_symboles));
+    if (new == NULL) {
+        return table;
+    }
+    new->label = malloc(strlen(label) + 1);
+    strcpy(new->label, label);
+    new->valeur = valeur;
+    new->next = NULL;
+
+    if (table == NULL) {
+        return new;
+    }
+
+    table_symboles *tmp = table;
+    while (tmp->next != NULL) {
+        tmp = tmp->next;
+    }
+    tmp->next = new;
+
+    return table;
+}
+
+table_symboles *create_table_symboles(directive *liste) {
+    table_symboles *table = NULL;
+    while (liste != NULL) {
+        table = insert_queue_table_symboles(table, liste->label, liste->nb);
+        liste = liste->next;
+    }
+    return table;
 }
 
 char read_adressage(char *buffer) {
@@ -205,7 +331,61 @@ mnemonique read_mnemonique(char *mn) {
     return -1;
 }
 
-programme *read_assembler_file(char *name_file) {
+type_directive read_type_directive(char *dir) {
+    if (strcmp(dir, "DAT") == 0) {
+        return dir_dat;
+    }
+    else if (strcmp(dir, "VAR") == 0) {
+        return dir_var;
+    }
+    else if (strcmp(dir, "CON") == 0) {
+        return dir_con;
+    }
+
+    return 0;
+}
+
+type_ligne read_ligne(char *buffer) {
+    if (read_type_directive(buffer) != 0) {
+        return type_dir;
+    } 
+    if (read_mnemonique(buffer) != -1) {
+        return type_inst;
+    }
+    return -1;
+}
+
+table_symboles *in_table(table_symboles *table, char *label) {
+    table_symboles *tmp = table;
+    while (tmp != NULL) {
+        if (strcmp(tmp->label, label) == 0) {
+            return tmp;
+        }
+        tmp = tmp->next;
+    }
+    return NULL;
+}
+
+int lire_valeur_operande(char *buffer, table_symboles *table, int *valeur) {
+    char *txt = buffer;
+    if (txt[0] == '&' || txt[0] == '#' || txt[0] == '*') {
+        txt++;
+    }
+    if (sscanf(txt, "%d", valeur) == 1) {
+        return 1;
+    } else {
+        table_symboles *symbole = in_table(table, txt);
+        if (symbole != NULL) {
+            *valeur = symbole->valeur;
+            return 1;
+        } else {
+            printf("Erreur : symbole '%s' non défini.\n", txt);
+            return 0;
+        }
+    }
+}
+
+programme_directives read_assembler_file(char *name_file) {
     
     FILE *f = fopen(name_file, "r");
     if (f == NULL) {
@@ -214,42 +394,70 @@ programme *read_assembler_file(char *name_file) {
 
     char buffer[256];
     char label[31];
-    char txt_mnemonique[31];
+    char txt[31];
     char txt_op[31];
 
-    programme *prog = NULL;
+    programme_directives resultat;
+    resultat.instructions = NULL;
+    resultat.directives = NULL;
+    table_symboles *table = NULL;
 
     while (fgets(buffer, sizeof(buffer), f) != NULL) {
         if(buffer[0] != '*') {
             if (isspace((unsigned char)buffer[0])) {
-                if (sscanf(buffer, "%30s %30s", txt_mnemonique, txt_op) == 2) {
-                    adressage ad = read_adressage(txt_op);
-                    int valeur = read_symbol(txt_op);
-                    mnemonique mn = read_mnemonique(txt_mnemonique);
-                    operande *op = create_operand(ad, valeur);
-                    instruction *instr = create_instruction("", mn, *op);
-                    prog = insert_queue_instruction_programme(prog, instr);
-                    
+                if (sscanf(buffer, "%30s %30s", txt, txt_op) == 2) {
+                    type_ligne type = read_ligne(txt);
+                    if (type == type_inst) {
+                        mnemonique mn = read_mnemonique(txt);
+                        adressage ad = read_adressage(txt_op);
+                        int valeur = read_symbol(txt_op);
+                        if (!lire_valeur_operande(txt_op, table, &valeur)) {
+                                continue;
+                        }
 
-                    printf("Mnemonique : %s\n", txt_mnemonique);
-                    printf("Operande : %s\n", txt_op);
-                    printf("Adressage : %c\n", ad);
-                    printf("Valeur : %d\n", valeur);
+                        operande *op = create_operand(ad, valeur);
+                        instruction *instr = create_instruction("", mn, *op);
+                        strcpy(instr->operand_txt, txt_op);
+                        resultat.instructions = insert_queue_instruction_programme(resultat.instructions, instr);
+
+                        printf("Mnemonique : %s\n", txt);
+                        printf("Operande : %s\n", txt_op);
+                        printf("Adressage : %c\n", ad);
+                        printf("Valeur : %d\n", valeur);
+                    }
                 }
             } else {
-                if (sscanf(buffer, "%30s %30s %30s", label, txt_mnemonique, txt_op) == 3) {
-                    adressage ad = read_adressage(txt_op);
-                    int valeur = read_symbol(txt_op);
-                    mnemonique mn = read_mnemonique(txt_mnemonique);
-                    operande *op = create_operand(ad, valeur);
-                    instruction *instr = create_instruction(label, mn, *op);
-                    prog = insert_queue_instruction_programme(prog, instr);
+                if (sscanf(buffer, "%30s %30s %30s", label, txt, txt_op) == 3) {
+                    type_ligne type = read_ligne(txt);
+                    if (type == type_inst) {
+                        adressage ad = read_adressage(txt_op);
+                        int valeur = read_symbol(txt_op);
+                        if (!lire_valeur_operande(txt_op, table, &valeur)) {
+                            continue;
+                        }
 
-                    printf("Label : %s\n", label);
-                    printf("Mnemonique : %s\n", txt_mnemonique);
-                    printf("Operande : %s\n", txt_op);
-                    printf("Adressage : %c\n", ad);
-                    printf("Valeur : %d\n", valeur);
+                        mnemonique mn = read_mnemonique(txt);
+                        operande *op = create_operand(ad, valeur);
+                        instruction *instr = create_instruction(label, mn, *op);
+                        strcpy(instr->operand_txt, txt_op);
+                        resultat.instructions = insert_queue_instruction_programme(resultat.instructions, instr);
+
+                        printf("Label : %s\n", label);
+                        printf("Mnemonique : %s\n", txt);
+                        printf("Operande : %s\n", txt_op);
+                        printf("Adressage : %c\n", ad);
+                        printf("Valeur : %d\n", valeur);
+                    } else if (type == type_dir) {
+                        type_directive dir = read_type_directive(txt);
+                        int valeur = read_symbol(txt_op);
+                        directive *new_dir = create_directive(label, dir, valeur);
+                        resultat.directives = insert_queue_directive(resultat.directives, new_dir);
+                        table = insert_queue_table_symboles(table, label, valeur);
+
+                        printf("Label : %s\n", label);
+                        printf("Directive : %s\n", txt);
+                        printf("Valeur : %d\n", valeur);
+                    }
                 }
             }
         }
@@ -260,7 +468,7 @@ programme *read_assembler_file(char *name_file) {
         perror("Erreur fermeture fichier");
     }
 
-    return prog;
+    return resultat;
 }
 
 unsigned int convert_to_binary_op(adressage op) {
@@ -338,24 +546,44 @@ int main() {
 
     printf("Instruction : %d %d %d", inst1->mn, inst1->op.ad, inst1->op.symbol);
 
-    programme *p = read_assembler_file("test.m2m");
+    programme_directives p = read_assembler_file("test.m2m");
 
-    while (p != NULL) {
+    while (p.instructions != NULL) {
         printf("Le programme - label : %s mnemo : %d adressage : %c symbol : %d\n",
-            p->instr->label,
-            (int)p->instr->mn,
-            (char)p->instr->op.ad,
-            p->instr->op.symbol);
+            p.instructions->instr->label,
+            p.instructions->instr->mn,
+            p.instructions->instr->op.ad,
+            p.instructions->instr->op.symbol);
 
-        p = p->next;
+        p.instructions = p.instructions->next;
+    }
+
+    programme_directives p2 = read_assembler_file("/mnt/c/Users/el-ja/Desktop/Cours/FIP1AS5/INF150/M2M_Microprocessor_Simulator/examples2-le/examples2-le/addition_dir.m2m");
+
+    while (p2.instructions != NULL) {
+        printf("Le programme - label : %s mnemo : %d adressage : %c symbol : %d\n",
+            p2.instructions->instr->label,
+            p2.instructions->instr->mn,
+            p2.instructions->instr->op.ad,
+            p2.instructions->instr->op.symbol);
+
+        p2.instructions = p2.instructions->next;
     }
     
-    read_assembler_file("test.m2m");
+    while (p2.directives != NULL) {
+        printf("La directive - label : %s type : %d valeur : %d\n",
+            p2.directives->label,
+            p2.directives->dir,
+            p2.directives->nb);
+
+        p2.directives = p2.directives->next;
+    }
 
     printf("\nValeur binaire : ");
     display_bin(convert_to_binary_value(-7), 9);
 
     printf("\nValeur instruction : ");
     display_bin(convert_to_binary_instruction(inst1), 16);
+    printf("\n");
 
 }
