@@ -1,8 +1,0 @@
-* addition.m2m
-* M2M test: compute 5 + 3 = 8
-* Expected final ACC = 8
-five    CON 5
-tree    CON 3
-main    LDA five ACC = 5
-        ADA tree ACC = ACC + 3 = 8
-        STP 0 stop

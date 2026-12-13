@@ -1,7 +1,0 @@
-    	LDA	&arr	ACC = ${arr}
-    	STA	&x	x = ${ACC}
-    	STP	0    
-arr	VAR 8	&0x3
-    	VAR 2	&0x4
-    	VAR 7	&0x5
-x	DAT 3	&0x6

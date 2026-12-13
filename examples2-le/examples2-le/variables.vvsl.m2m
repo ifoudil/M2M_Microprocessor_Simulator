@@ -1,8 +1,0 @@
-    	LDA	10	ACC = 10
-    	STA	&x	x = ${ACC}
-    	LDA	&x	ACC = ${x}
-    	ADA	5    
-    	STA	&y	y = ${ACC}
-    	STP	0    
-x	DAT 1	&0x6
-y	DAT 1	&0x7

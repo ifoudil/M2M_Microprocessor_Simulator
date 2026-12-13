@@ -4,41 +4,8 @@
 #include <string.h>
 #include <ctype.h>
 #include <stdbool.h>
-#define MEM_SIZE 512
-
-
-typedef enum {
-    LDA = 'LDA',
-    STA = 'STA',
-    ADA = 'ADA',
-    SBA = 'SBA',
-    LDX = 'LDX',
-    STX = 'STX',
-    ADX = 'ADX',
-    SBX = 'SBX',
-    CPA = 'CPA',
-    CPX = 'CPX',
-    BRI = 'BRI',
-    BZT = 'BZT',
-    BZF = 'BZF',
-    BNT = 'BNT',
-    BNF = 'BNF',
-    INP = 'INP',
-    OUT = 'OUT',
-    STP = 'STP',
-    NOP = 'NOP'
-} mnemonique;
-
-typedef struct {
-    uint16_t memory[MEM_SIZE];
-    int16_t ir;
-    int16_t acc;
-    int16_t xr;
-    int16_t sr;
-    int16_t pc;
-    bool n;
-    bool z;
-} central_unit;
+#include "../include/include_commun.h"
+#include "../include/simulateur_struct.h"
 
 
 /* Isole le binaire de la mnemonique a partir de l'instruction binaire

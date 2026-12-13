@@ -3,96 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
-
-/* Définition des enum/variables */
-typedef enum {
-    LDA = 'LDA',
-    STA = 'STA',
-    ADA = 'ADA',
-    SBA = 'SBA',
-    LDX = 'LDX',
-    STX = 'STX',
-    ADX = 'ADX',
-    SBX = 'SBX',
-    CPA = 'CPA',
-    CPX = 'CPX',
-    BRI = 'BRI',
-    BZT = 'BZT',
-    BZF = 'BZF',
-    BNT = 'BNT',
-    BNF = 'BNF',
-    INP = 'INP',
-    OUT = 'OUT',
-    STP = 'STP',
-    NOP = 'NOP'
-} mnemonique;
-
-typedef enum {
-    op_direct = '&',
-    op_indexe = '#',
-    op_indirect = '*',
-    op_symbole = ' '
-} adressage;
-
-typedef enum {
-    space = ' ',
-    tab = '\t'
-} whitespace;
-
-typedef enum {
-    type_inst,
-    type_dir
-} type_ligne;
-
-typedef enum {
-    dir_dat = 'DAT',
-    dir_var = 'VAR',
-    dir_con= 'CON'
-} type_directive;
-
-char *label;
-
-int symbol = '0';
-
-/* définition des structures */
-typedef struct {
-    adressage ad;
-    int symbol;
-} operande;
-
-typedef struct {
-    char *label;
-    mnemonique mn;
-    operande op;
-    char operand_txt[31];
-} instruction;
-
-
-typedef struct instruction *instructions;
-
-typedef struct programme{
-    instruction *instr;
-    struct programme *next;
-} programme;
-
-typedef struct directive {
-    char *label;
-    type_directive dir;
-    int nb;
-    struct directive *next;
-} directive;
-
-typedef struct {
-    programme *instructions;
-    directive *directives;
-} programme_directives;
-
-typedef struct table_symboles {
-    char *label;
-    int valeur;
-    int valeur_affectee;
-    struct table_symboles *next;
-} table_symboles;
+#include "../include/assembleur_struct.h"
 
 /* Insertion des intructions via la structure programme pour avoir l'ensemble des instructions avec gestion des différents cas
  * Arguments : programme qui contient l'ensemble des instructions et new_instr qui représente la nouvelle instruction à ajouter
@@ -272,16 +183,26 @@ table_symboles *insert_queue_table_symboles(table_symboles *table, char *label, 
 /* Creation de la table des symboles
  * Arguments : une directive
  * Valeur : retourne la nouvelle table des symboles */
-table_symboles *create_table_symboles(directive *liste) {
+table_symboles *create_table_symboles(programme *p, directive *liste) {
     table_symboles *table = NULL;
-    int nomb = 3;
+    int nomb = 0;
+
+    while(p != NULL){
+        if(p->instr->label != NULL && p->instr->label[0] != '\0'){
+            table = insert_queue_table_symboles(table, p->instr->label, nomb);
+        }
+        nomb++;
+        p = p->next;
+    }
+
     while (liste != NULL) {
         if (liste->dir == dir_con) {
             table = insert_queue_table_symboles(table, liste->label, liste->nb);
         } else {
-            if (liste->label[0] != '\0') {
+            if (liste->label != NULL && liste->label[0] != '\0') {
                 table = insert_queue_table_symboles(table, liste->label, nomb);
             }
+            
             if (liste->dir == dir_var) {
                 nomb++;
             } else if (liste->dir == dir_dat) {
@@ -387,7 +308,7 @@ mnemonique read_mnemonique(char *mn) {
     else if (strcmp(mn, "BRI") == 0) {
         return BRI;
     }
-    else if (strcmp(mn, "BZT") == 0) {
+    else if (strcmp(mn, "BZT") == 0 || strcmp(mn, "BZV") == 0) {
         return BZT;
     }
     else if (strcmp(mn, "BZF") == 0) {
@@ -396,7 +317,7 @@ mnemonique read_mnemonique(char *mn) {
     else if (strcmp(mn, "BNT") == 0) {
         return BNT;
     } 
-    else if (strcmp(mn, "BNF") == 0) {
+    else if (strcmp(mn, "BNF") == 0 || strcmp(mn, "BNV") == 0) {
         return BNF;
     }
     else if (strcmp(mn, "INP") == 0) {
@@ -468,20 +389,20 @@ int lire_valeur_operande(char *buffer, table_symboles *table, int *valeur) {
  * Arguments : nom du fichier à lire
  * Valeur : retourne une structure programme_directives avec les instructions et les directives */
 programme_directives read_assembler_file(char *name_file) {
-    
+    programme_directives resultat;
+    resultat.instructions = NULL;
+    resultat.directives = NULL;
+
     FILE *f = fopen(name_file, "r");
     if (f == NULL) {
         perror("Erreur ouverture fichier");
+        return resultat;
     }
 
     char buffer[256];
     char label[31];
     char txt[31];
     char txt_op[31];
-
-    programme_directives resultat;
-    resultat.instructions = NULL;
-    resultat.directives = NULL;
 
     while (fgets(buffer, sizeof(buffer), f) != NULL) {
         if(buffer[0] != '*') {
@@ -548,7 +469,7 @@ programme_directives read_assembler_file(char *name_file) {
         perror("Erreur fermeture fichier");
     }
 
-    table_symboles *table = create_table_symboles(resultat.directives);
+    table_symboles *table = create_table_symboles(resultat.instructions, resultat.directives);
     programme *prog = resultat.instructions;
 
     while (prog != NULL) {
@@ -675,72 +596,20 @@ void display_bin(unsigned int n, int nb_bit) {
     }
 }
 
-int main() { 
-
-    operande *op1 = create_operand(op_direct, 5);
-
-    instruction *inst1 = create_instruction("", STA, *op1);
-
-    printf("Instruction : %d %d %d", inst1->mn, inst1->op.ad, inst1->op.symbol);
-
-    programme_directives p = read_assembler_file("test.m2m");
-
-    while (p.instructions != NULL) {
-        printf("Le programme - label : %s mnemo : %s adressage : %c symbol : %d\n",
-            p.instructions->instr->label,
-            mnemonique_to_string(p.instructions->instr->mn),
-            p.instructions->instr->op.ad,
-            p.instructions->instr->op.symbol);
-
-        p.instructions = p.instructions->next;
+int main(int argc, char *argv[]) {
+    if(argc != 3){
+        printf("Erreur, arguments manquant\n");
+        return 1;
     }
 
-    programme_directives p2 = read_assembler_file("/mnt/c/Users/el-ja/Desktop/Cours/FIP1AS5/INF150/M2M_Microprocessor_Simulator/examples2-le/examples2-le/addition_dir.m2m");
+    programme_directives p = read_assembler_file(argv[1]);
 
-    while (p2.instructions != NULL) {
-        printf("Le programme - label : %s mnemo : %s adressage : %c symbol : %d\n",
-            p2.instructions->instr->label,
-            mnemonique_to_string(p2.instructions->instr->mn),
-            p2.instructions->instr->op.ad,
-            p2.instructions->instr->op.symbol);
-
-        p2.instructions = p2.instructions->next;
-    }
-    
-    while (p2.directives != NULL) {
-        printf("La directive - label : %s type : %d valeur : %d\n",
-            p2.directives->label,
-            p2.directives->dir,
-            p2.directives->nb);
-
-        p2.directives = p2.directives->next;
+    if(p.instructions == NULL) {
+        printf("Erreur, problème de lecture de fichier");
+        return 1;
     }
 
-    programme_directives p3 = read_assembler_file("/mnt/c/Users/el-ja/Desktop/Cours/FIP1AS5/INF150/M2M_Microprocessor_Simulator/examples2-le/examples2-le/array2.m2m");
-    while (p3.instructions != NULL) {
-        printf("Le programme - label : %s mnemo : %s adressage : %c symbol : %d\n",
-            p3.instructions->instr->label,
-            mnemonique_to_string(p3.instructions->instr->mn),
-            p3.instructions->instr->op.ad,
-            p3.instructions->instr->op.symbol);
+    ecrire_fichier_binaire(p.instructions, argv[2]);
 
-        p3.instructions = p3.instructions->next;
-    }
-    
-    while (p3.directives != NULL) {
-        printf("La directive - label : %s type : %d valeur : %d\n",
-            p3.directives->label,
-            p3.directives->dir,
-            p3.directives->nb);
-
-        p3.directives = p3.directives->next;
-    }
-
-    printf("\nValeur binaire : ");
-    display_bin(convert_to_binary_value(-7), 9);
-
-    printf("\nValeur instruction : ");
-    display_bin(convert_to_binary_instruction(inst1), 16);
-    printf("\n");
-
+    return 0;
 }
